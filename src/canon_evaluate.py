@@ -1,6 +1,5 @@
 """Local A/B playback of a completed Canon projection on held-out takes."""
 import hashlib
-import json
 from pathlib import Path
 import re
 import tempfile
@@ -10,11 +9,11 @@ import numpy as np
 if __package__:
     from .canon_candidate import candidate_files
     from .canon_weights import scalers
-    from .export_voice import pinned_bytes
+    from .export_voice import canon_profile, pinned_bytes
 else:
     from canon_candidate import candidate_files
     from canon_weights import scalers
-    from export_voice import pinned_bytes
+    from export_voice import canon_profile, pinned_bytes
 
 
 def checked_graphs(candidate, base, layer):
@@ -33,7 +32,7 @@ def checked_graphs(candidate, base, layer):
               if p.is_symlink() or not p.is_dir()}
     if actual != names:
         raise ValueError("Unexpected files in candidate; keep only the generated package")
-    pins = json.loads(Path(__file__).with_name("canon_profile.json").read_text("utf8"))
+    pins = canon_profile()
     graphs["original"] = pinned_bytes(base / "graphs", "mgc-step.onnx",
                                       {"mgc-step.onnx": pins["graph_sha256"]["mgc-step"]})
     return graphs

@@ -10,11 +10,11 @@ import numpy as np
 if __package__:
     from .canon_lf0 import dropout_mask
     from .etk_inputs import WIDTHS
-    from .export_voice import STAGES, load_affine_scalers, pinned_bytes
+    from .export_voice import canon_profile, STAGES, load_affine_scalers, pinned_bytes
 else:
     from canon_lf0 import dropout_mask
     from etk_inputs import WIDTHS
-    from export_voice import STAGES, load_affine_scalers, pinned_bytes
+    from export_voice import canon_profile, STAGES, load_affine_scalers, pinned_bytes
 
 
 def random_inputs(dest, frames):
@@ -63,7 +63,9 @@ def _copy(source, target, digest):
 
 
 def _report(profile):
-    report = dict(configuration=profile, graph_sha256=profile["graph_sha256"],
+    # The report cannot contain its own checksum.
+    configuration = {k: v for k, v in profile.items() if k != "report_sha256"}
+    report = dict(configuration=configuration, graph_sha256=profile["graph_sha256"],
                   noise_sha256=profile["noise_sha256"], opset=17,
                   reference_match=False, local_only=True,
                   mismatch="VUV predictions exceed reference tolerance")
@@ -76,7 +78,7 @@ def pack_managed(root, output, *, fetch=False):
         from .canon_managed import extract_scalers, export_graphs, fetch_inputs
     else:
         from canon_managed import extract_scalers, export_graphs, fetch_inputs
-    profile = json.loads(Path(__file__).with_name("canon_profile.json").read_text("utf8"))
+    profile = canon_profile()
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new local output directory")
     if fetch:
@@ -94,7 +96,7 @@ def pack_managed(root, output, *, fetch=False):
             name = f"{stage}.onnx"
             (Path(tmp) / name).rename(graphs / name)
         data = _report(profile)
-        if hashlib.sha256(data).hexdigest() != "6e296326d7d9f570328296ef9e324fd74b0a6ada30280239e5199dd36163d6fc":
+        if hashlib.sha256(data).hexdigest() != profile["report_sha256"]:
             raise ValueError("Unexpected Canon managed report")
         (graphs / "report.json").write_bytes(data)
         trial.rename(output)
@@ -103,7 +105,7 @@ def pack_managed(root, output, *, fetch=False):
 
 def pack(root, output, *, noise=None):
     """Use compiled-in names and pins, never a manifest supplied with input files."""
-    profile = json.loads(Path(__file__).with_name("canon_profile.json").read_text("utf8"))
+    profile = canon_profile()
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new local output directory")
     sources = {"qst.hed": root / "jp_etk_002.hed"}

@@ -2,7 +2,7 @@
 # Use the CLI checkout for a release, or fetch a matched pair for standalone use.
 set -eu
 destination="$(dirname "$0")/src"
-revision=879d7ae053335208149fe6d9e5cfc9bfffbafada
+revision=4363c7834ac17b8372ac42449024ef277d0be556
 source_url="https://raw.githubusercontent.com/tmaeda11235/sourceform-cli/$revision/src/voice"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT

@@ -18,11 +18,11 @@ from scipy.spatial.distance import cdist
 
 from nnsvs.svs import SPSVS
 if __package__:
-    from .export_voice import MODEL_FILES
+    from .export_voice import canon_profile, MODEL_FILES
     from .probe_onnx import world_profile
     from .reference_singing import sing
 else:
-    from export_voice import MODEL_FILES
+    from export_voice import canon_profile, MODEL_FILES
     from probe_onnx import world_profile
     from reference_singing import sing
 
@@ -43,7 +43,7 @@ MGC = slice(1, 60)
 def training_head(cfg):
     """Match the trusted WORLD layout before loading any training checkpoint."""
     source = base_path(cfg)
-    profile = json.loads(Path(__file__).with_name("canon_profile.json").read_text("utf8"))
+    profile = canon_profile()
     diffusion = profile["model_sha256"]["acoustic_model.yaml"]
     for path in (source / "acoustic_model.yaml", source / "model/acoustic_model.yaml",
                  source / "acoustic/model.yaml"):

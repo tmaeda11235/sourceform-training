@@ -45,6 +45,15 @@ FORMAT = {
 }
 
 
+def canon_profile():
+    """Read the trusted CLI profile installed alongside the training scripts."""
+    path = Path(__file__).with_name("canon_profile.json")
+    profile = json.loads(path.read_text("utf8")) if path.is_file() else {}
+    if "report_sha256" not in profile:
+        raise ValueError("Missing or outdated Canon profile. Run bash setup_profiles.sh")
+    return profile
+
+
 def pinned_bytes(model, name, pins):
     """Check the exact bytes used for conversion against a separate trusted inventory."""
     path = Path(model) / name

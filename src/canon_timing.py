@@ -1,22 +1,24 @@
 """Evaluate only the pinned Canon timing networks, without loading pickles."""
-import hashlib
 import io
 import zipfile
 
 import numpy as np
 
+if __package__:
+    from .canon_weights import CHECKPOINTS, pinned
+else:
+    from canon_weights import CHECKPOINTS, pinned
+
 
 MODELS = {
-    "timelag": (2, 3, "81fe583d71aef81bb45ee8b27aca991c01754addecce0b8205d060d2ec8566a0"),
-    "duration": (5, 5, "a6a0c05544b8271d6dfa7ead842faa12ddbf99abcbd44c934481e059b07063d3"),
+    "timelag": (2, 3),
+    "duration": (5, 5),
 }
 
 
 def predict(path, stage, x):
-    depth, width, digest = MODELS[stage]
-    raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != digest:
-        raise ValueError(f"Unexpected {stage} checkpoint SHA256")
+    depth, width = MODELS[stage]
+    raw = pinned(path, CHECKPOINTS[stage])
     # Only these pinned archives store contiguous f32 tensors in layer order.
     # Read numeric members only, never the pickled state or its constructors.
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:

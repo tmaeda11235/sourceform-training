@@ -2,6 +2,19 @@ from pathlib import Path
 import shutil
 import subprocess
 
+import pytest
+
+import export_voice
+
+
+def test_missing_or_outdated_profile_explains_recovery(tmp_path, monkeypatch):
+    monkeypatch.setattr(export_voice, "__file__", str(tmp_path / "export_voice.py"))
+    with pytest.raises(ValueError, match="bash setup_profiles.sh"):
+        export_voice.canon_profile()
+    (tmp_path / "canon_profile.json").write_text('{"version": 1}')
+    with pytest.raises(ValueError, match="bash setup_profiles.sh"):
+        export_voice.canon_profile()
+
 
 def test_local_cli_profiles_are_used_together(tmp_path):
     script = Path(__file__).resolve().parents[1] / "setup_profiles.sh"

@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
-    from .export_voice import load_affine_scalers
+    from .export_voice import canon_profile, load_affine_scalers
 else:
-    from export_voice import load_affine_scalers
+    from export_voice import canon_profile, load_affine_scalers
 
 
 # Identifies the ETK v2.0.0 question table tested here, not a training-time claim.
-ETK_SHA256 = "4032badd9b14337ae38e0cdb7cdbe6e974a3c0707a1f20b7f75967df6314b2d2"
+ETK_SHA256 = canon_profile()["model_sha256"]["qst.hed"]
 WIDTHS = {"timelag": (278, 1), "duration": (278, 1), "acoustic": (282, 67)}
 SHIFT = 50000
 

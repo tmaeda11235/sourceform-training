@@ -8,6 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from canon_weights import acoustic, pinned, scalers, tensors
+from export_voice import canon_profile
 
 
 def compare_stages(model, values):
@@ -112,7 +113,7 @@ def compare_world(root, timed=None):
     from scipy.io import wavfile
 
     pinned(root / "nnsvs_premium_acoustic_base_v1/acoustic/config.yaml",
-           "5f198fe5b0022e4b279352d1c7b66f09c928cba7c1d4fbe228a127113c63c94d")
+           canon_profile()["model_sha256"]["acoustic_config.yaml"])
     scaler = scalers(root)["acoustic"]
     waves = {}
     base = timed or root

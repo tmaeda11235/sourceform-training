@@ -7,7 +7,19 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pack_canon import _copy, pack, pack_managed, pack_noise
+from pack_canon import _copy, _report, pack, pack_managed, pack_noise
+
+
+@pytest.fixture
+def cli_profile():
+    return json.loads((Path(__file__).resolve().parents[1] / "src/canon_profile.json").read_bytes())
+
+
+def test_report_matches_cli_without_model_downloads(cli_profile):
+    expected = cli_profile["report_sha256"]
+    data = _report(cli_profile)
+    assert hashlib.sha256(data).hexdigest() == expected
+    assert "report_sha256" not in json.loads(data)["configuration"]
 
 
 def test_managed_rejects_unpinned_inputs(tmp_path):
@@ -61,7 +73,7 @@ def test_official_training_base_matches_prepared_files():
     assert all(torch.equal(actual[k], expected[k]) for k in actual)
 
 
-def test_managed_from_upstream_only(tmp_path, monkeypatch):
+def test_managed_from_upstream_only(tmp_path, monkeypatch, cli_profile):
     import canon_managed
     if not os.getenv("CANON_MANAGED_SOURCE"):
         pytest.skip("Requires the pinned Canon v1 and ETK inputs")
@@ -78,8 +90,9 @@ def test_managed_from_upstream_only(tmp_path, monkeypatch):
     output = tmp_path / "managed"
     digest = pack_managed(tmp_path / "source", output, fetch=True)
     assert len(urls) == 11
-    assert digest == "6e296326d7d9f570328296ef9e324fd74b0a6ada30280239e5199dd36163d6fc"
-    cfg = json.loads((output / "graphs/report.json").read_bytes())["configuration"]
+    cfg = cli_profile
+    assert digest == cfg.pop("report_sha256")
+    assert json.loads((output / "graphs/report.json").read_bytes())["configuration"] == cfg
     expected = {"graphs/report.json": digest}
     for name, pin in cfg["model_sha256"].items():
         if not name.endswith(".yaml") and name not in ("out_acoustic_scaler_var.npy", "out_timelag_scaler_var.npy"):

@@ -9,6 +9,11 @@ import zipfile
 
 import numpy as np
 
+if __package__:
+    from .export_voice import canon_profile, load_affine_scalers
+else:
+    from export_voice import canon_profile, load_affine_scalers
+
 
 def pinned(path, digest):
     data = path.read_bytes()
@@ -60,7 +65,7 @@ def acoustic_network(root):
     from nnsvs.model import FFConvLSTM
 
     path = root / "nnsvs_premium_acoustic_base_v1/acoustic/model.yaml"
-    params = yaml.safe_load(pinned(path, "278aff477424e0ddc4ddaef6cf3b85cbc123f0eba20914b11a88c2413e92c00b"))["netG"]
+    params = yaml.safe_load(pinned(path, canon_profile()["model_sha256"]["acoustic_model.yaml"]))["netG"]
     # Fixed constructors. Never import a target selected by a model file.
     def build(cls, spec):
         return cls(**{k: v for k, v in spec.items() if k != "_target_"})
@@ -88,17 +93,15 @@ def acoustic(root):
 def scalers(root):
     if __package__:
         from .etk_inputs import WIDTHS
-        from .export_voice import load_affine_scalers
     else:
         from etk_inputs import WIDTHS
-        from export_voice import load_affine_scalers
     stats = root / "static-scalers-15"
     if not stats.exists() and not stats.is_symlink():
         if __package__:
             from .canon_managed import extract_scalers
         else:
             from canon_managed import extract_scalers
-        pins = json.loads(Path(__file__).with_name("canon_profile.json").read_text("utf8"))["model_sha256"]
+        pins = canon_profile()["model_sha256"]
         with tempfile.TemporaryDirectory() as tmp:
             extract_scalers(root, Path(tmp), pins, training=True)
             return load_affine_scalers(Path(tmp), widths=WIDTHS, pins=pins)

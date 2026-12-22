@@ -6,12 +6,12 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
-    from .export_voice import pinned_bytes
+    from .export_voice import canon_profile, pinned_bytes
 else:
-    from export_voice import pinned_bytes
+    from export_voice import canon_profile, pinned_bytes
 
 
-REPORT_SHA256 = "6e296326d7d9f570328296ef9e324fd74b0a6ada30280239e5199dd36163d6fc"
+REPORT_SHA256 = canon_profile()["report_sha256"]
 
 
 def projection_graph(data, layer):
