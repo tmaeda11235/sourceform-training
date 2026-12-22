@@ -6,6 +6,7 @@ if [ -e "$env_dir" ] || [ -L "$env_dir" ]; then
   echo "Choose a new environment directory" >&2
   exit 1
 fi
+bash "$(dirname "$0")/setup_profiles.sh" "${2:-}"
 uv venv --python python3.10 "$env_dir"
 uv pip install --python "$env_dir" numpy==1.26.4 scipy==1.13.1 setuptools==80.10.2 cython==3.0.12 wheel==0.48.0
 uv pip install --python "$env_dir" --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu torchaudio==2.5.1+cpu

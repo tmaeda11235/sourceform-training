@@ -13,6 +13,7 @@ jobs:
         run: |
           bash -n setup_canon.sh
           bash -n train_voice.sh
+          bash setup_profiles.sh
           python3 -m venv "$RUNNER_TEMP/test"
           source "$RUNNER_TEMP/test/bin/activate"
           python -m pip install numpy==1.26.4 "pytest>=8,<9"

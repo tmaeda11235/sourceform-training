@@ -22,13 +22,15 @@ base="$DAW_LOCAL_ROOT/voices/base"
 data="$DAW_LOCAL_ROOT/takes"
 ```
 
-初回だけ [セットアップ](setup_canon.sh) を実行します。
+初回だけ [セットアップ](setup_canon.sh) を実行します。歌声の設定 2 点は [CLI の固定版](https://github.com/tmaeda11235/sourceform-cli/tree/879d7ae053335208149fe6d9e5cfc9bfffbafada/src/voice) から取得し、`src/` に保存します。取得には curl を使います。手元の CLI の設定を使う場合は、第 2 引数にその `src/voice` ディレクトリを指定します。
 
 ```bash
 mkdir -p "$DAW_LOCAL_ROOT/voices"
 bash setup_canon.sh "$DAW_NNSVS_ENV"
 uv pip install --python "$DAW_NNSVS_ENV/bin/python" numpy==1.26.4 matplotlib==3.7.5 mlflow-skinny==2.22.2
 ```
+
+設定の再取得だけなら `bash setup_profiles.sh`、手元からの復元なら `bash setup_profiles.sh /path/to/sourceform-cli/src/voice` を実行します。環境・設定・ベースモデルの準備後はオフラインで学習できます。
 
 次に仮想環境を有効にします。再開時にも必要です。
 

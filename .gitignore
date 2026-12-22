@@ -12,3 +12,5 @@ __pycache__/
 *.pkl
 *.ckpt
 *.hed
+/src/canon_profile.json
+/src/world_profile.json

@@ -1,0 +1,21 @@
+from pathlib import Path
+import shutil
+import subprocess
+
+
+def test_local_cli_profiles_are_used_together(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "setup_profiles.sh"
+    shutil.copy(script, tmp_path)
+    source = tmp_path / "CLI checkout"
+    source.mkdir()
+    dest = tmp_path / "src"
+    dest.mkdir()
+    command = ["bash", "setup_profiles.sh", source]
+    for name in ("canon_profile.json", "world_profile.json"):
+        (source / name).write_text('{"version": 1}')
+    subprocess.run(command, cwd=tmp_path, check=True)
+    (source / "canon_profile.json").write_text('{"version": 2}')
+    (source / "world_profile.json").unlink()
+    assert subprocess.run(command, cwd=tmp_path).returncode != 0
+    for name in ("canon_profile.json", "world_profile.json"):
+        assert (dest / name).read_text() == '{"version": 1}'
