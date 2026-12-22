@@ -10,14 +10,15 @@ else:
     from canon_weights import CHECKPOINTS, pinned
 
 
+# Layers, kernel width and training dropout for each timing network.
 MODELS = {
-    "timelag": (2, 3),
-    "duration": (5, 5),
+    "timelag": (2, 3, 0.6),
+    "duration": (5, 5, 0.5),
 }
 
 
 def predict(path, stage, x):
-    depth, width = MODELS[stage]
+    depth, width, _ = MODELS[stage]
     raw = pinned(path, CHECKPOINTS[stage])
     # Only these pinned archives store contiguous f32 tensors in layer order.
     # Read numeric members only, never the pickled state or its constructors.

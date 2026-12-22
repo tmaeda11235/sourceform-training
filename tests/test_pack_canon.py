@@ -22,6 +22,12 @@ def test_report_matches_cli_without_model_downloads(cli_profile):
     assert "report_sha256" not in json.loads(data)["configuration"]
 
 
+def test_model_url_uses_cli_revision():
+    from canon_managed import CANON
+    revision = (Path(__file__).resolve().parents[1] / "src/canon_revision.txt").read_text().strip()
+    assert CANON == f"https://huggingface.co/Canon/nnsvs-wavehax-base/resolve/{revision}/"
+
+
 def test_managed_rejects_unpinned_inputs(tmp_path):
     from canon_managed import extract_scalers
     from canon_weights import checkpoint

@@ -1,4 +1,4 @@
-"""Offline check for Canon/nnsvs-wavehax-base 664c780, v1 timing models.
+"""Offline check for the pinned Canon/nnsvs-wavehax-base v1 timing models.
 
 Set CANON_TIMING_REFERENCE to the local root containing the original
 nnsvs_premium_acoustic_base_v1 and verify-timing/{timelag,duration}-{case}.npz.

@@ -1,20 +1,27 @@
 """Recreate the managed Canon v1 inventory from pinned upstream inputs only."""
 import hashlib
+from pathlib import Path
 from urllib.request import urlopen
 
 import numpy as np
 
 if __package__:
+    from .canon_timing import MODELS
     from .canon_weights import CHECKPOINTS, acoustic_network, load_network, pinned
 else:
+    from canon_timing import MODELS
     from canon_weights import CHECKPOINTS, acoustic_network, load_network, pinned
 
 
-CANON = "https://huggingface.co/Canon/nnsvs-wavehax-base/resolve/664c78067f6a836439368680297708e13b04602c/"
+try:
+    revision = Path(__file__).with_name("canon_revision.txt").read_text("ascii").strip()
+except FileNotFoundError as exc:
+    raise ValueError("Missing Canon revision. Run bash setup_profiles.sh") from exc
+CANON = f"https://huggingface.co/Canon/nnsvs-wavehax-base/resolve/{revision}/"
 ETK = "https://raw.githubusercontent.com/oatsu-gh/enunu_training_kit/v2.0.0/hed/jp_etk_002.hed"
 
 
-# Canon 664c780 LFS hashes. Read raw numeric runs, not joblib objects.
+# Canon LFS hashes. Read raw numeric runs, not joblib objects.
 INPUT_TIMING = "62514cb6cb106b5bdb3603a171fec6595cb3471631aaacffc32e6d7ebfed284e"
 SCALERS = {
     "timelag": (INPUT_TIMING, "9b434891b360b9a458aae93f5c144fcc744fd947067080788a4c686e01ae14a1"),
@@ -105,7 +112,7 @@ def export_graphs(root, dest, pins):
         import canon_diffusion, canon_lf0, probe_onnx
 
     with torch.no_grad():
-        for stage, depth, kernel, drop in [("timelag", 2, 3, 0.6), ("duration", 5, 5, 0.5)]:
+        for stage, (depth, kernel, drop) in MODELS.items():
             model = VariancePredictor(in_dim=278, out_dim=1, num_layers=depth, hidden_dim=256,
                                       kernel_size=kernel, dropout=drop, use_mdn=True, num_gaussians=4)
             probe_onnx.convert(load_network(root, model, stage), dest / f"{stage}.onnx", {})

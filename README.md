@@ -6,7 +6,7 @@
 
 ## 始める前に
 
-- [Canon v1 固定版の利用条件](https://huggingface.co/Canon/nnsvs-wavehax-base/blob/664c78067f6a836439368680297708e13b04602c/THIRD_PARTY_LICENSES.md)を確認してください。ベースモデルの重みの商用利用、追加学習した成果の商用利用、派生モデルの再配布が認められています。録音・歌声データベース・譜面・歌詞には個別の条件があります。学習、評価、合成音声やモデルの共有について必要な許可と本人の同意を得てください。
+- [Canon v1 固定版の利用条件](https://github.com/tmaeda11235/sourceform-cli/blob/e5cd8af412337eff66fb56b0368de21af56adac3/docs/vocals.md#モデルの利用条件)を確認してください。ベースモデルの重みの商用利用、追加学習した成果の商用利用、派生モデルの再配布が認められています。録音・歌声データベース・譜面・歌詞には個別の条件があります。学習、評価、合成音声やモデルの共有について必要な許可と本人の同意を得てください。
 - 録音と学習状態はリポジトリの外に保管し、原本は別に残します。モデルと再開データは出所を確認できるものだけを使ってください。
 - Ubuntu 22.04 x64（Windows では WSL 2）、Python 3.10 と開発ヘッダー、C/C++ ビルドツール、uv を用意します。環境とモデルの初回取得にはネット接続を使います。以下はこのリポジトリのルートで Bash から実行します。エラーが出たらその時点で止めます。
 
@@ -22,7 +22,7 @@ base="$DAW_LOCAL_ROOT/voices/base"
 data="$DAW_LOCAL_ROOT/takes"
 ```
 
-初回だけ [セットアップ](setup_canon.sh) を実行します。歌声の設定 2 点は [CLI の固定版](https://github.com/tmaeda11235/sourceform-cli/tree/4363c7834ac17b8372ac42449024ef277d0be556/src/voice) から取得し、`src/` に保存します。取得には curl を使います。手元の CLI の設定を使う場合は、第 2 引数にその `src/voice` ディレクトリを指定します。
+初回だけ [セットアップ](setup_canon.sh) を実行します。歌声の設定 2 点と Canon の版を示す `canon_revision.txt` を [CLI の固定版](https://github.com/tmaeda11235/sourceform-cli/tree/e5cd8af412337eff66fb56b0368de21af56adac3/src/voice) から取得し、`src/` に保存します。取得には curl を使います。手元の CLI の設定を使う場合は、第 2 引数にその `src/voice` ディレクトリを指定します。
 
 ```bash
 mkdir -p "$DAW_LOCAL_ROOT/voices"
@@ -30,7 +30,7 @@ bash setup_canon.sh "$DAW_NNSVS_ENV"
 uv pip install --python "$DAW_NNSVS_ENV/bin/python" numpy==1.26.4 matplotlib==3.7.5 mlflow-skinny==2.22.2
 ```
 
-学習ツールの更新後や `Missing or outdated Canon profile` が出た場合は、`bash setup_profiles.sh` で設定だけを更新します。手元の CLI から復元する場合は `bash setup_profiles.sh /path/to/sourceform-cli/src/voice` を実行します。環境・設定・ベースモデルの準備後はオフラインで学習できます。
+学習ツールの更新後や設定ファイルが見つからない場合は、`bash setup_profiles.sh` で設定だけを更新します。手元の CLI から復元する場合は `bash setup_profiles.sh /path/to/sourceform-cli/src/voice` を実行します。環境・設定・ベースモデルの準備後はオフラインで学習できます。
 
 次に仮想環境を有効にします。再開時にも必要です。
 
@@ -38,7 +38,7 @@ uv pip install --python "$DAW_NNSVS_ENV/bin/python" numpy==1.26.4 matplotlib==3.
 source "$DAW_NNSVS_ENV/bin/activate"
 ```
 
-Windows 版に同梱された試奏用ファイルだけでは学習できません。初回は [変換ツール](src/pack_canon.py) で固定版 `664c780` の原資料 11 点を取得し、`windows-preview` に照合用の 23 ファイルを生成します。`base` ディレクトリはツールが作成します。
+Windows 版に同梱された試奏用ファイルだけでは学習できません。初回は [変換ツール](src/pack_canon.py) で `src/canon_revision.txt` が指定する版の原資料 11 点を取得し、`windows-preview` に照合用の 23 ファイルを生成します。`base` ディレクトリはツールが作成します。
 
 ```bash
 python -B src/pack_canon.py "$base" "$base/windows-preview" --managed --fetch
@@ -115,7 +115,7 @@ $daw = Join-Path $env:LOCALAPPDATA 'Programs\Headless DAW\daw.exe'
 & $daw voice model list
 ```
 
-`--candidate DIR`、`voice-runtime-1` と、Canon の `revision` が `664c780`、`selected` が `true` であることを確認します。同梱モデルの選択を解除した場合は `& $daw voice model install canon synthesis 664c780` で再登録できます。
+`--candidate DIR` と `voice-runtime-1` が表示されることを確認します。Canon の `revision` が `src/canon_revision.txt` の先頭 7 文字と一致し、`selected` が `true` であることを確認します。同梱モデルの選択を解除した場合は `& $daw voice model install canon synthesis <revision>` の `<revision>` を表示された 7 文字に置き換えて再登録します。
 
 次の例で 2 音の譜面を作ります。既存のファイルがあれば別の空の作業先を使ってください。
 
