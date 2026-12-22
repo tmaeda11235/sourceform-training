@@ -1,0 +1,19 @@
+name: Training tools
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the command scripts and run tests without downloads of voice models
+        run: |
+          bash -n setup_canon.sh
+          bash -n train_voice.sh
+          python3 -m venv "$RUNNER_TEMP/test"
+          source "$RUNNER_TEMP/test/bin/activate"
+          python -m pip install numpy==1.26.4 "pytest>=8,<9"
+          python -m pytest -q -rs

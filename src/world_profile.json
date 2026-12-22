@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "sample_rate": 48000,
+  "frame_period_ms": 5,
+  "input_columns": ["qst.hed:QS[285]", "qst.hed:CQS[46]"],
+  "pitch_columns": {"previous": 285, "current": 286, "next": 287},
+  "frame_suffix": ["coarse_coding[0]", "coarse_coding[1]", "coarse_coding[2]", "phone_frames"],
+  "normalization": {"input": "minmax", "output": "standard"},
+  "timelag": {"input": 331, "output": ["mean", "sigma"], "method": "MDN"},
+  "duration": {"input": 331, "output": ["mean", "sigma"], "method": "MDN"},
+  "acoustic": {
+    "input": 335, "output": 206, "method": "ResSkipF0FFConvLSTM",
+    "streams": ["mgc", "log_f0", "vuv", "bap", "vibrato", "vibrato_flag"],
+    "widths": [180, 3, 1, 15, 6, 1],
+    "dynamic": [true, true, false, true, true, false],
+    "windows": 3, "static": 70, "reconstruction": "MLPG+WORLD"
+  },
+  "model_sha256": {
+    "acoustic_model.yaml": "dfcc7717975b1722cacc3057e14add5bb9dda691cad5d3598e424e32a2bf8678",
+    "config.yaml": "4db9954d8271b003e7c2a5239adbe2456cea55340f304d8979b1d1f578bc8a05",
+    "duration_model.yaml": "984bd0f7c5b40e5b64cf38abc9c5ebe99fb638bffc887335ccbfb717a68eda5c",
+    "in_acoustic_scaler_min.npy": "d1967de2d2ca5f1938c09c6e5d0bd39f62478955caa66649ca5cb2c0ca3a506b",
+    "in_acoustic_scaler_scale.npy": "ca0b3ba8cb7f45896efdfeb88a32aa885204c32f00ba530f17f605bc5588e266",
+    "in_duration_scaler_min.npy": "5a392751355b3c451bc42fc2af1cf81381c4a251fd71d6ccc62e51af59499abf",
+    "in_duration_scaler_scale.npy": "b65bbf1738cd2644907ba5a45649d528f3ae9e3c8b90b64b5993f3d697a3f899",
+    "in_timelag_scaler_min.npy": "b062d3d9c03c853d1af5ec4372de137ffcd0cd11bcf923fc2245d426df77f5dd",
+    "in_timelag_scaler_scale.npy": "7b34c96ebe306f4c11ba0745484198af3130059ec146b24fbf1de490f669ccdd",
+    "out_acoustic_scaler_mean.npy": "7cda40f1b8d059799915832cd5715fc902e33c68d629b5f016d8e13dd0fb0190",
+    "out_acoustic_scaler_scale.npy": "8bf233c77eaf836aaac0c218945541730ac9bcf143d5fe962d59f3d2d3f62e95",
+    "out_acoustic_scaler_var.npy": "97456adff90b3fa564eceb1dbbb478a9d9f15d438bfd9166ad0fb2bf20bddc37",
+    "out_duration_scaler_mean.npy": "2d62618cc93dc1e2bb0263febb6946feea2a332f8cd31ef383059fcf8007296f",
+    "out_duration_scaler_scale.npy": "5194fc85b7b6523fb7c872e4097b47daad1e0c1f877c0e981915c4557ac57aaf",
+    "out_duration_scaler_var.npy": "9094a5268ee80c4e316f64ba5d61212c1f1a62dcd4baa2d5258761648ff2de20",
+    "out_timelag_scaler_mean.npy": "b8f04c186cb76fda712c2c755e33730949bf8ba3b7c8a5b3d3c7596ac9454a6b",
+    "out_timelag_scaler_scale.npy": "a4c53eaf988a72bc68b0e03648a26e1ff36838f23265445bd5310d5668b3575f",
+    "out_timelag_scaler_var.npy": "5411aac3875c03e2dfd0aead058d87a8ebe8bb7c31f0df623945054207608b9a",
+    "qst.hed": "5a2b8d4702868bd41f72d895dcc7760e5926f38dc49b495e808b6a11f6c9b3da",
+    "timelag_model.yaml": "eeee79e093e6ca48a8297cc923de84b28ca244ebf2c3db68906b921d94ee6b91"
+  }
+}

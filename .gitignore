@@ -1,0 +1,14 @@
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.wav
+*.onnx
+*.npy
+*.npz
+*.pth
+*.pt
+*.pkl
+*.ckpt
+*.hed
